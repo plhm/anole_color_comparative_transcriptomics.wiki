@@ -122,3 +122,60 @@ ${out_path}/N50_E90N50_ref_08/ExN50.salmon.isoform.stats
 A sweet suggestion from the Trinity developers is that you can subsample your reads and run the E90N50 statistic to see if you have saturated your full-length reconstructed transcripts.
 
 Regarding using E90N50 on a per transcript basis, the Trinity developers warn that: 'there are some lowly expressed transcripts that can end up with small expression values among genes where other long isoforms are assigned most of the reads and have high expression levels. Such cases can bias a transcript-based ExN50 statistic.'
+
+## Blast and see what sticks
+
+Another approach that is based on mapping reads to your transcriptome or aligning your transcriptome to a assembled reference genome. This approach will make more sense for those who either work with something for which a genome is available, or those who are working with something which has a closely related species for which a genome was assembled. My case is the latter. There is a pretty well assembled [*Anolis carolinensis*](https://uswest.ensembl.org/Anolis_carolinensis/Info/Index) genome, which I will use as a reference here. You could implement this approach by aligning your transcripts to proteins from a reference database too, like SwissProt.
+
+This particular QC verifies how many of your assembled transcripts are full-length transcripts. The fact that this stats exist, means that not all of your transcripts might be fully assembled. The reasons for this are manifold, and are associated with the quality of the mRNA you used for the assembly, the level of heterozigosity of your organism, etc.,etc.,etc..
+
+```shell
+mkdir -p ${out_path}/blastn_08
+cd ${out_path}/blastn_08
+
+# I will use the annotated transcriptome from A. carolinensis to check for 08-length transcripts
+# zcat ${cdna_path}/Anolis_carolinensis.AnoCar2.0.cdna.all.fa.gz > ${annotation_path}/A_carolinensis_cdna.fa
+
+# Prior to run blastn, you should have made a database using the following
+# command:
+makeblastdb -in ${annotation_path}/A_carolinensis_cdna.fa \
+-dbtype nucl -out ${out_path}/blastn_08/A_carolinensis_cdna
+
+# Running blastn
+
+blastn -query ${annotation_path}/hybrid/A_distichus_hyb_clust_08.fa \
+-db ${out_path}/blastn_08/A_carolinensis_cdna \
+-out ${out_path}/blastn_08/blastn_10840.ORP.ref.outfmt6 \
+-evalue 1e-20 -num_threads 24 -max_target_seqs 1 -outfmt 6
+
+# Getting the summary stats with the trinity function. In particular, the best
+# hit coverage.
+
+trinity_path=/panfs/pfs.local/work/glor/p470d241/Programs/trinityrnaseq-v2.9.0/util
+
+${trinity_path}/analyze_blastPlus_topHit_coverage.pl \
+${out_path}/blastn_08/blastn_10840.ORP.ref.outfmt6 \
+${annotation_path}/hybrid/A_distichus_hyb_clust_08.fa \
+${annotation_path}/A_carolinensis_cdna.fa \
+> ${out_path}/blastn_08/percent_length_coverage.txt
+
+# We can also group the blast hits (when a single transcript matches multiple
+# disjunct parts of a protein), and obtain the best hit coverage for these
+# grouped hits.
+
+${trinity_path}/misc/blast_outfmt6_group_segments.pl \
+${out_path}/blastn_08/blastn_10840.ORP.ref.outfmt6 \
+${annotation_path}/hybrid/A_distichus_hyb_clust_08.fa \
+${annotation_path}/A_carolinensis_cdna.fa \
+> ${out_path}/blastn_08/blastn_10840.ORP.outfmt6.ref.grouped
+
+# And compute the percent coverage by length histogram.
+
+${trinity_path}/misc/blast_outfmt6_group_segments.tophit_coverage.pl \
+${out_path}/blastn_08/blastn_10840.ORP.outfmt6.ref.grouped \
+> ${out_path}/blastn_08/blastn.outfmt6.ref.grouped.hist
+
+```
+Like the previous stats (E90N50), this approach requires quite a few steps: blasting against the reference, obtain best hit coverage for grouped hits, and obtain a percentage coverage histogram.
+
+Here, the more complete your assembly, the best. You can also use this statistic to obtain a rarefaction curve, like the [Trinity folk suggest](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Counting-Full-Length-Trinity-Transcripts). I find this to be interesting, as it gives you an idea of whether or not you sequenced your sample deeply enough.
