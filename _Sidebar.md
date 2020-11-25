@@ -3,3 +3,4 @@
 * Transcriptome Assembly & QC
    * [Assembling with ORP](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/de-novo-Transcriptome-Assembly)
    * [Post assembly QC](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Post-assembly-QC)
+      * 'Trinity' stats
