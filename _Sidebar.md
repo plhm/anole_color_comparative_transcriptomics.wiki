@@ -1,5 +1,5 @@
 * [Home](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki)
 * [Raw Read QC](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Raw-data-Quality-Control-(QC))
 * Transcriptome Assembly & QC
- * [Assembling with ORP](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/de-novo-Transcriptome-Assembly)
- * [Post assembly QC](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Post-assembly-QC)
+* * [Assembling with ORP](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/de-novo-Transcriptome-Assembly)
+* * [Post assembly QC](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Post-assembly-QC)
