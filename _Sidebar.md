@@ -4,4 +4,4 @@
    * [Assembling with ORP](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/de-novo-Transcriptome-Assembly)
    * [Post assembly QC](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Post-assembly-QC)
       * ['Trinity' stats](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Alignment-Based-Stats)
-   * [BUSCO](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Benchmarking-Universal-Single-Copy-Orthologs)
+      * [BUSCO](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Benchmarking-Universal-Single-Copy-Orthologs)
