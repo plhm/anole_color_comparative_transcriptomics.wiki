@@ -6,3 +6,4 @@
       * ['Trinity' stats](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Alignment-Based-Stats)
       * [BUSCO](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Benchmarking-Universal-Single-Copy-Orthologs)
       * [TransRate](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/TransRate)
+* [Transcriptome Annotation](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Transcriptome-Annotation)
