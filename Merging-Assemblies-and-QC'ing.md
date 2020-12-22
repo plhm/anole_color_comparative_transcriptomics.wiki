@@ -2,7 +2,7 @@
 
 I will make a 'hybrid' annotation of the transcriptome which include the transcripts from *A. distichus* that align to the *A. carolinensis* transcriptome and have open reading frames, complemented by the transcripts annotated *de novo* with sma3s that which did not align to the *A. carolinensis* transcriptome. Then, I will run this file with concatenated transcripts through CD-HIT to reduce redundancy.
 
-## Identifying Open Read Frames
+## Identifying Open Reading Frames
 
 There are a few software out there that can help you identify open reading frames in your transcripts. [Transdecoder](https://github.com/TransDecoder/TransDecoder/wiki) is one such software. I particularly like [genemark](http://exon.gatech.edu/GeneMark/), which is brought to us by the same folks that developed BRAKER, AUGUSTUS, and other such software that are widely used in genome annotation. I use GeneMarkS-T, the software from the GeneMark suite that is specially geared toward identifying protein coding regions from RNA transcripts. Check out their [GitHub](https://github.com/Magdoll/SQANTI2/tree/master/utilities/gmst) page and the publication if you want to learn more. As so many things in our field, the answer to identifying coding regions in transcripts seems to rely on Hidden Markov Models.
 
@@ -27,6 +27,8 @@ awk 'BEGIN {FS = OFS = "\t"} FNR==NR {h[$1] = $1; next} ($1 in h == 0) {print $1
 cat $annotation_path/ref_based/hybrid/A_distichus_sma3s_orf.fa $annotation_path/ref_based/hybrid/A_distichus_cdna_aligned.fa > $annotation_path/ref_based/hybrid/A_distichus_hybrid.fa
 ```
 
+## Merging Transcripts with CD-HIT
+
 By now you have a fasta file with a few thousand transcripts. Given the way we approached things, it could be that some of the transcripts that we obtained when looking at the sma3s annotation could be very similar to those in the transcripts that we annotated based on the alignment to the *A. carolinensis* transcriptome. One way to deal with this is to run a program that cluster similar reads together. There are a few such programs out there, with the most widely used being [CD-HIT](https://github.com/weizhongli/cdhit). I tried a few different programs, but at the end of the day I liked CD-HIT most. One of the key things when running this program, and most other programs honestly, is to play with the program's parameters. In my case, I tried a few different clustering percentages, and the one that made the most sense to me was a clustering of 0.8. Basically, I didn't see much clustering around 0.95 or 0.9, and I noticed a big jump in clustering once I went lower than 0.8. This suggested to me that maybe transcripts that were too different were being clustered together once I became too lenient with clustering, so that's why I ended up sticking with 0.8.
 
 ```shell
@@ -35,6 +37,8 @@ cd-hit-est -i $annotation_path/ref_based/hybrid/A_distichus_hybrid.fa -o $annota
 
 mv $annotation_path/ref_based/hybrid/A_distichus_hybrid_clust.fa ${assembly_path}/hybrid/A_distichus_hyb.fa
 ```
+
+## QC'ing the Transcriptome
 
 Theoretically now you have a set of annotated transcripts which represent well the transcriptome that you are interested in. The next thing to do is to do a few QCs to see what you have in your hands. The hope here is that the set of transcripts you have at the end of this process represent well the transcriptome of the tissue you're interested in. As I am making a transcriptome that is based in a single organ, I don't expect to have assembled all of the transcripts of *A. distichus*. However, I do hope to have been able to have assembled a transcriptome that does encompass a large proportion of the known transcripts.
 
