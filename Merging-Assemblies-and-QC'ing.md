@@ -33,9 +33,8 @@ By now you have a fasta file with a few thousand transcripts. Given the way we a
 
 ```shell
 # And run through CD-HIT
-cd-hit-est -i $annotation_path/ref_based/hybrid/A_distichus_hybrid.fa -o $annotation_path/ref_based/hybrid/A_distichus_hybrid_clust.fa -c 0.8 -M 800 -T 24
-
-mv $annotation_path/ref_based/hybrid/A_distichus_hybrid_clust.fa ${assembly_path}/hybrid/A_distichus_hyb.fa
+cd-hit-est -i $annotation_path/ref_based/hybrid/A_distichus_hybrid.fa \
+-o $annotation_path/ref_based/hybrid/A_distichus_hyb_clust_08.fa -c 0.8 -M 800 -T 24
 ```
 
 ## QC'ing the Transcriptome
@@ -47,18 +46,15 @@ As we did for the 'raw' transcriptome, let's run a this annotated skin transcrip
 ```shell
 cd $assembly_path/qc
 
-busco --in ${assembly_path}/hybrid/A_distichus_hyb.fa \
+busco --in ${assembly_path}/hybrid/A_distichus_hybrid.fa \
 -o busco_10840_orp_carol_full -l $assembly_path/qc/busco_downloads/lineages/vertebrata_odb10 -m transcriptome -c 4
 
 # I will also run kallisto with the reads used to make the transcriptome.
 
-assembly_path=/panfs/pfs.local/scratch/glor/p470d241/Dewlap_color/annotation/ref_based
-dewlap_path=/panfs/pfs.local/scratch/glor/p470d241/Dewlap_color
-
 # Build kallisto.ref index (program path in bashrc)
 mkdir ${assembly_path}/hybrid/kallisto
 kallisto index -i ${assembly_path}/hybrid/kallisto/10840.ref.ORP.idx \
-${assembly_path}/hybrid/A_distichus_hyb.fa
+${assembly_path}/hybrid/A_distichus_hybrid.fa
 
 # And run kallisto
 kallisto quant -i ${assembly_path}/qc/kallisto/10840.ref.ORP.idx \
@@ -82,11 +78,10 @@ join -1 2 -2 3 <(sort -k2 $assembly_path/A_distichus_tx2ENSACT.tab) <(sort -k3 $
 # And lastly a transcript to sma3s gene file which I will make lowercase to avoid mixing
 grep '>' $assembly_path/hybrid/A_distichus_sma3s.fa | sed 's/>//' | grep -wFf - $dewlap_path/annotation/sma3s/10840_assembly.ORP_uniref90_go_goslim.tsv | awk 'BEGIN {FS = OFS = "\t"} { print $1 tolower($2)}' > $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab
 
-# There are a few sma3s genes that do not have an actual gene name so I will use
-# It's description instead
+# There are a few sma3s genes that do not have an actual gene name so I will use it's description instead
 awk '{if ($2 == "") print $1}' $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab | grep -wFf -  $dewlap_path/annotation/sma3s/10840_assembly.ORP_uniref90_go_goslim.tsv | awk '{FS = OFS = "\t"} {print $1 $3}' > $assembly_path/A_dist_tx2_A_carol_gene_sma3s_long.tab
 
-# I will delete those without a gene name and add their description'
+# I will delete those without a gene name and add their description
 awk 'BEGIN {OFS = FS = "\t" } {if ($2 != "") print $1 $2}' $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab > temp && mv temp $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab
 cat $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab $assembly_path/A_dist_tx2_A_carol_gene_sma3s_long.tab > temp && mv temp $assembly_path/A_dist_tx2_A_carol_gene_sma3s.tab
 
