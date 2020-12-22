@@ -30,4 +30,4 @@ wc -l $annotation_path/ref_based/A_dist_2_A_carol_cdna_ket.tab
 # 8799 out of 10491 linked to gene names
 ```
 
-# Now that we have both of these rough annotations, I will merge them together to obtain the final assembly.
+Now that we have both of these rough annotations, I will merge them together to obtain the final assembly.
