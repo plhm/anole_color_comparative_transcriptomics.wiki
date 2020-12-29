@@ -11,4 +11,4 @@
    * [Reference Based Annotation](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/reference-based-Annotation)
    * [Merging Annotations](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Merging-Assemblies-and-QC'ing)
 * [Differential Expression Pipelines](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Differential-Expression-Pipelines)
-   * [Read Alignment](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Read-Alignment)
+   * [Read Alignment](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Read-Alignment-and-Count-Estimation)
