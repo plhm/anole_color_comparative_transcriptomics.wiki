@@ -13,3 +13,4 @@
 * [Differential Expression Pipelines](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Differential-Expression-Pipelines)
    * [Read Alignment](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Read-Alignment-and-Count-Estimation)
    * [Differential Expression](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Differential-Expression-Analyses)
+   * [Candidate Genes](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Candidate-Genes)
