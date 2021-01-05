@@ -1,0 +1,24 @@
+# Why Perform Enrichment Analyses?
+A common result of a differential expression analyses pipelines is a relatively long list of differentially expressed genes. Running the pipeline is actually only the first step of the process. A natural next step is to assess whether these genes make sense. Naturally one could look if a differentially expressed gene is associated with a trait of interest, for example, with a pigment pathway. Even though getting a bunch of significant value and looking for meaning post hoc is common practice, it has its drawbacks.
+
+First, as I mentioned before - and as is true for all statistical tests that rely on a 'hard' p-values - significance is arbitrary. Thus, focusing only on 'significant' loci might lead the researcher to miss genes that are 'marginally significant'. Here, 'marginally significant' will vary between 0.05(imagine many zeroes here)1 up to say 0.1 depending on how close a given gene is to your heart.
+
+Second, the flipside of reducing false positives is the possibility of increasing false negatives if we are too stringent. Thus, it won't be unusual that you see a gene that would be significant under a p-value of 0.05, but that isn't once you correct for multiple testing.
+
+Third, and perhaps more importantly, you might have an *a priori* list of genes of interest for whatever reason. Maybe this isn't an exploratory study and you have preliminary data indicating that a given pathway is up-regulated in one of your treatments, maybe literature in a closely related organism tells you that you should expect a given set of genes to be down-regulated in one of your treatments, so on and so forth.
+
+If you are interested in testing if an *a priori* determined set of genes is up- or down-regulated in one of your treatments, then you should consider running an enrichment analysis on this gene set. Just to be clear, I'm calling a 'gene set' any set of genes you put together. Thus, a gene pathway that you might find in KEGG, as well as the set of all alpha-keratins that humans express are both gene sets. Enrichment analyses have come a long way since they started being implemented, by I really like publication from [Goeman and Buhlmann](https://academic.oup.com/bioinformatics/article/23/8/980/198511) that discuss some of the issues with these approaches.
+
+As you might have guessed, like for differential expression analyses, there are quite a few software out there that can perform enrichment analyses. In my opinion, the key things to keep in mind is that one can broadly split enrichment analyses into two types (following Goeman and Buhlmann): 'Competitive Tests' and 'Self-Contained Tests'. These approaches test slightly different null hypotheses:
+* Competitive Enrichment Test Null Hypothesis: Genes in your gene set are at most as often differentially expressed as the genes not in your gene set.
+   * i.e. your gene set is not special.
+* Self-Contained Enrichment Tests: No genes in your gene set are differentially expressed.
+   * i.e. no genes within your gene set are special.
+
+See the difference? The first one is relative, it depends on how your gene set 'looks' relative to everything else, while the second forgets about the rest of the universe, and only cares about itself.
+
+In my case, I used one enrichment analysis of each type. I was interested in knowing if any gene in my gene sets of interest was differentially expressed (self-contained), and I was also interested in knowing if the genes in my gene sets of interest were more frequently differentially expressed than the rest (competitive). For these tests I chose to use two functions within the edgeR package from R, respectively fry and camera. Here are the pubs for [fry](https://pubmed.ncbi.nlm.nih.gov/20610611/) (actually for ROAST, which is the algorithm upon which fry is based on) and [camera](https://academic.oup.com/nar/article/40/17/e133/2411151?login=true). fry (ROAST) uses a neat computational approach called 'rotation' to be able to identify differentially expressed genes even in the face of minimal replication, while camera deals with the fact that genes within a gene set usually show correlated expression patterns (e.g. all genes in a pathway are up-regulated) and thus are not independent from each other.
+
+I will not repeat myself here, and since the commands to import the data for fry and camera are the exact same ones that I used to import data for differential expression with edgeR, check out the page on differential expression to look how to import the data. Below you will only find the R code to run the enrichment analyses.
+
+- add code for fry and camera -
