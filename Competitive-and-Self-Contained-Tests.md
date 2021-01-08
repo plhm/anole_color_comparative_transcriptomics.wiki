@@ -1,4 +1,4 @@
-# What Enrichment Analyses Should I do?
+# What Enrichment Analysis Should I do?
 
 As you might have guessed, like for differential expression analyses, there are quite a few software out there that can perform enrichment analyses. In my opinion, the key things to keep in mind is that one can broadly split enrichment analyses into two types (following Goeman and Buhlmann): 'Competitive Tests' and 'Self-Contained Tests'. These approaches test slightly different null hypotheses:
 * Competitive Enrichment Test Null Hypothesis: Genes in your gene set are at most as often differentially expressed as the genes not in your gene set.
