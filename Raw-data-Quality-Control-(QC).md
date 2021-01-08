@@ -2,14 +2,16 @@
 
 The first we want to do (in any project, really) is to see if ~~we didn't burn hundreds of dollars in sequencing for nothing~~ our data looks good.
 
-In my case, for this project I sampled 14 tissues across 7 specimens. Since I already got the samples de-multiplexed (shout out to the [Genome Sequencing Core of the University of Kansas](https://gsc.ku.edu/)), I'll just jump directly into the quality control (QC) step.
+In my case, for this project I sampled 14 tissues across 7 specimens. Meaning that I obtained multiple tissues (pieces of skin from different parts of the body) from a handful of specimens. Since I received my samples [de-multiplexed](https://www.ebi.ac.uk/training/online/glossary/de-multiplex) (shout out to the [Genome Sequencing Core of the University of Kansas](https://gsc.ku.edu/)), I'll dive straight into the quality control (QC) step.
 
 ## Raw data QC
 
-First things first, run your favorite QC software on your data. Here I'm using [FastQC](https://github.com/s-andrews/FastQC), 'cause that's what I used when I first ran these analyses. It looks like [fastp](https://github.com/OpenGene/fastp) has been gaining popularity lately (I'm writing this in 2020, assuming humanity made it out of this year), and I'm kind of also making the switch. The point is, if you have something that works for you, stick with it.
+First things first: run your favorite QC software on your data. Here I'm using [FastQC](https://github.com/s-andrews/FastQC) for QC'ing. It looks like [fastp](https://github.com/OpenGene/fastp) has been gaining in popularity lately (i.e. 2020s), and I will likely also make the switch in my next project. The point is, if you have something that works for you, stick with it.
 
-Here's how I fastqc for some of my samples (spoiler alert, this is terrible coding - I promise I've gotten better):
+Here's how I ran FastQC for some of my samples (spoiler alert, this is terrible code - I promise I've gotten better):
+
 ``` shell
+
 # First, I will move the  raw reads to scratch
 
 for a in ${raw_read_path}/39* ${raw_read_path}/40*
@@ -17,6 +19,8 @@ do cp ${a} ${wd_path}
 done
 
 # Then, I will run the QC. I will not run it in a loop to run it in parallel.
+# k stands for kmer length
+# t stands for number of threads
 
 ${fastqc_path}/fastqc -k 6 -t 2 ${wd_path}/39_b_S8_R1_001_cat.fastq.gz &
 ${fastqc_path}/fastqc -k 6 -t 2 ${wd_path}/39_b_S8_R2_001_cat.fastq.gz &
@@ -39,15 +43,27 @@ ${fastqc_path}/fastqc -k 6 -t 2 ${wd_path}/40_y_S10_R2_001_cat.fastq.gz &
 wait
 ```
 
-Where, if you're not use to this, the ${name} bits of code represent objects to which I assigned paths. I didn't add the paths to the code because they shouldn't matter to you.
+If you're not use to bash coding, the bits of code that consist of dollar signs and curly brackets (${}) represent variables to which I had previously assigned paths. This makes the code more concise. Plus, I eventually learned that the curly brackets were not necessary under this circumstance, so just the dollar sign would have done the trick. I didn't add the paths to the code because they shouldn't matter to you, but the code to assign the path to the variable should be something like this:
 
-I also have the habit of giving whichever program I'm using the full path to it. I tend to not add the program paths to my $PATH to keep me on my toes. It just makes it easier for me to know exactly which version of the program I ran.
+```shell
+fastqc_path=/path/to/fastqc
+```
 
-One more observation here is that the code above was submitted as a job for the cluster I work in. For some reason when I started coding I thought the best thing would be to have a bunch of things running in parallel in a single job. The issue here is that at times I needed to wait for a machine with enough cores to be available to start running my code. I now tend to much prefer submitting w/e I can as separate jobs, so that I can have them running in parallel into 'smaller' computer (i.e. computers in the cluster that have a smaller number of cores and less RAM available).
+I used the & characters at the end of each line and the 'wait' command at the end of the script to run multiple programs in parallel.
+
+I want to make a quick note here that dig relative paths and tend to stick with full paths. In addition, I tend to not add the program to my $PATH to keep me on my toes. If I run a program that I installed locally, I append it to the path right before running it. The code for appending the path to your $PATH would look something like this:
+```shell
+export PATH=/path/to/FastQC:$PATH
+```
+Or this:
+```shell
+export PATH=$PATH:/path/to/FastQC
+```
+Please know that I submitted the code above as a job for the KU cluster. For some reason when I started coding I thought the best thing to do would be to have a bunch of things running in parallel in a single job. The issue here is that at times I needed to wait for a machine with enough cores to be available to start running my code. I now tend to much prefer to submit each program as a separate jobs. By doing this I am able to ask for machines that require less memory, which are more common across most clusters out there. As a result, you finish your run faster.
 
 ## MultiQC ftw
 
-Now, one thing that always bothered me was to check every single FastQC file on its own (side note: if you're new to genomics, you should be looking at your FastQC files one at a time, and you should be trying to understand all of the plots it makes). So, to avoid having to go through the html files that FastQC produces one by one, I use [multiqc](https://multiqc.info/). multiqc is dope, and it works in things other than FastQC files too. Check out there website to learn more if you're interested.
+Now, one thing that always bothered me was having to check every single FastQC file on its own. A way around this is to I use [multiqc](https://multiqc.info/). multiqc is dope, and it works in things other than FastQC files too. What multiqc does is that it compiles the information from all your FastQC files into a single html file. In this way you are able to look at all your runs at the same time, compare them, and see which ones look better or worse than the others.
 
 Now, here's the multiqc job:
 ``` shell
@@ -62,14 +78,13 @@ source activate ${multiqc_path}
 cd ${wd_path}/fastqc_raw_reads
 multiqc ./ -o ${wd_path}/multiqc_raw_reads
 ```
+If you are wondering why I don't have a path before multiqc, its because I installed multiqc using [conda](https://docs.conda.io/en/latest/index.html). This means that once I activate the conda environment that contains the multiqc installation, the machine will know exactly which 'multiqc' I am talking about.
 
-Now, do notice that I do look a bit hypocritical here, since I just told you that I tend to give the full path to my programs. The catch here is that I installed multiqc using conda, thus, once I activate the conda environment in which I installed my multiqc, I know exactly what version of multiqc I am using.
+It is beyond the scope of this document explain you how to look at your QC data. It'd take a lot of time and there are pages out there that do a better job at it than I ever would. One that I really, really like is [qcfail](https://sequencing.qcfail.com/). I'd say that 99 out of 100 times I had a QC question, this website had the answer. Turns out that we screw up our data in very similar ways. Odds are that someone has already been through the same issue as you have, and someone else has already figured it out.
 
-It is beyond the scope of this document explain you how to look at your QC data. Honestly, it'd take a lot of time and there are better sources out there. One that I really, really like is [qcfail](https://sequencing.qcfail.com/). I'd say that 99 out of 100 times I had a QC question, this website had the answer. Turns out we screw up our data in very similar ways, and hopefully someone will have gone through the same situation you have sometime in the past.
+## Now, let's clean it!
 
-## Now, let's clean it! (clean it!)
-
-I performed a bunch of cleaning steps here. Maybe I was overzealous, but honestly I was freaking out about RNA (this was the first project I had done with it), so I wanted to be sure that I had the cleanest data possible to assemble the transcriptome. I mean, at the end of the day: garbage in, garbage out.
+You'll notice below that I've put these reads through quite a few cleaning steps. Maybe I was overzealous, but I was concerned about how quickly RNA is known to degrade. Furthermore, I wanted to be sure that I had the cleanest data possible to assemble the transcriptome. At the end of the day: garbage in, garbage out.
 
 ### First, the good'n old trimming
 
