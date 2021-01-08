@@ -1,6 +1,6 @@
 **EN**
 
-Hi. This is the Wiki for the 'Anole Comparative Transcriptomics' code. My aim here is to present three related, but somewhat independent analyses. First, the assembly and annotation of the skin transcriptome of *Anolis distichus favillarum*, the taxon that I worked with for this project; second, the set of differential expression analyses that I implemented on three patches of skin with distinct colors; and third, the set of gene set enrichment analyses that I implemented in the same three patches of skin I just mentioned.
+Hi. This is the Wiki for the 'Anole Comparative Transcriptomics' porject. My aim here is to present three sets of procedures you'd like have to go through to identify candidate genes using transcriptomic data. First, I'll share with you the code I used for the assembly and annotation of the skin transcriptome of *Anolis distichus favillarum*, the non-model taxon that I worked with for this project; then, you'll find the set of differential expression analyses that I implemented on three patches of skin with distinct colors to identify candidate genes; and lastly, I present the set of gene set enrichment analyses that I implemented in the same three patches of skin I just mentioned to test if a given pathway was up-regulated in one tissue relative to the other.
 
 **PT**
 
