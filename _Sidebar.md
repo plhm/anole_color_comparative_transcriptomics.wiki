@@ -14,3 +14,6 @@
    * [Read Alignment](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Read-Alignment-and-Count-Estimation)
    * [Differential Expression](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Differential-Expression-Analyses)
    * [Candidate Genes](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Candidate-Genes)
+* [Enrichment Analyses](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Enrichment-Analyses)
+   * [Competitive and Self-Contained Tests](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Competitive-and-Self-Contained-Tests)
+   * [Over-Representation Analysis](https://github.com/plhm/anole_color_comparative_transcriptomics/wiki/Over-Representation-Analysis)
