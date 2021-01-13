@@ -1,14 +1,14 @@
 # Basic QC
 
-The first we want to do (in any project, really) is to see if ~~we didn't burn hundreds of dollars in sequencing for nothing~~ our data looks good.
+First things first. Let's check if ~~we didn't waste thousands of dollars in sequencing~~ the data we got from the sequencing core looks good.
 
-In my case, for this project I sampled 14 tissues across 7 specimens. Meaning that I obtained multiple tissues (pieces of skin from different parts of the body) from a handful of specimens. Since I received my samples [de-multiplexed](https://www.ebi.ac.uk/training/online/glossary/de-multiplex) (shout out to the [Genome Sequencing Core of the University of Kansas](https://gsc.ku.edu/)), I'll dive straight into the quality control (QC) step.
+For the project that this Wiki is based on, I sampled 14 tissues from 7 specimens. This means that I sampled more than one tissue (pieces of skin from different parts of the body) from a handful of specimens. I got my samples [de-multiplexed](https://www.ebi.ac.uk/training/online/glossary/de-multiplex) (shout out to the [Genome Sequencing Core of the University of Kansas](https://gsc.ku.edu/)), thus I will skip the de-multiplexing step and dive straight into the quality control (QC) step.
 
 ## Raw data QC
 
-First things first: run your favorite QC software on your data. Here I'm using [FastQC](https://github.com/s-andrews/FastQC) for QC'ing. It looks like [fastp](https://github.com/OpenGene/fastp) has been gaining in popularity lately (i.e. 2020s), and I will likely also make the switch in my next project. The point is, if you have something that works for you, stick with it.
+This step is simple. Run your favorite QC software on each of your files. When I worked on this project I used [FastQC](https://github.com/s-andrews/FastQC) for QC'ing. It looks like [fastp](https://github.com/OpenGene/fastp) became popular lately (i.e. 2020s), and many of colleagues are now using fastp. fastp is easy to use and does multiple steps of the QC 'pipeline', including QC and trimming adapters.
 
-Here's how I ran FastQC for some of my samples (spoiler alert, this is terrible code - I promise I've gotten better):
+Here's the awful FastQC code that I used:
 
 ``` shell
 
@@ -43,23 +43,32 @@ ${fastqc_path}/fastqc -k 6 -t 2 ${wd_path}/40_y_S10_R2_001_cat.fastq.gz &
 wait
 ```
 
-If you're not use to bash coding, the bits of code that consist of dollar signs and curly brackets (${}) represent variables to which I had previously assigned paths. This makes the code more concise. Plus, I eventually learned that the curly brackets were not necessary under this circumstance, so just the dollar sign would have done the trick. I didn't add the paths to the code because they shouldn't matter to you, but the code to assign the path to the variable should be something like this:
+If you're not used to bash coding, let me try to help you. The computer interprets the words within dollar signs + curly brackets (${}) as variables. Before running the code that you see above, I assigned a separate full path to each of these variables.
 
+Here's a command that tells the computer to assign a given path to a given variable:
 ```shell
 fastqc_path=/path/to/fastqc
 ```
 
-I used the & characters at the end of each line and the 'wait' command at the end of the script to run multiple programs in parallel.
+If you use these variables, your code will be cleaner and easier to follow. Also, the curly brackets are not completely necessary, but they are good practice.
 
-I want to make a quick note here that dig relative paths and tend to stick with full paths. In addition, I tend to not add the program to my $PATH to keep me on my toes. If I run a program that I installed locally, I append it to the path right before running it. The code for appending the path to your $PATH would look something like this:
+Also, check out block of code that I used to run FastQC one more time. Noticed that I used '&' characters at the end of each line, and I also had the 'wait' command at the end of block. This combination of '&'s and 'wait' tells the computer to run each program on its own CPU in parallel, as opposed to waiting for one command to end to start the next one.
+
+Since I work in a cluster, instead of using the '&'s and 'wait' as I did above, I now submit each program as a separate job. By doing this I run my programs in machines that require less memory, which are more numerous. By doing this I avoid the cluster 'line' for a computer with more computational power and thus get things done faster.
+
+Two additional observations: I tend to stick with full paths, as opposed to [relative paths](https://en.wikipedia.org/wiki/Path_(computing)#Absolute_and_relative_paths); and I tend to not add programs that I will run to my $PATH. Not adding the program path to my $PATH keeps me on my toes, and helps me make sure that I am always using the latest version of the software. Instead of 'permanently' adding a program path to my $PATH, I choose to append the path to my $PATH only for that session.
+
+The code for appending the path to your $PATH would look something like this:
+
 ```shell
 export PATH=/path/to/FastQC:$PATH
 ```
+
 Or this:
+
 ```shell
 export PATH=$PATH:/path/to/FastQC
 ```
-Please know that I submitted the code above as a job for the KU cluster. For some reason when I started coding I thought the best thing to do would be to have a bunch of things running in parallel in a single job. The issue here is that at times I needed to wait for a machine with enough cores to be available to start running my code. I now tend to much prefer to submit each program as a separate jobs. By doing this I am able to ask for machines that require less memory, which are more common across most clusters out there. As a result, you finish your run faster.
 
 ## MultiQC ftw
 
