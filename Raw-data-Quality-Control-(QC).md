@@ -50,13 +50,13 @@ Here's a command that tells the computer to assign a given path to a given varia
 fastqc_path=/path/to/fastqc
 ```
 
-If you use these variables, your code will be cleaner and easier to follow. Also, the curly brackets are not completely necessary, but they are good practice.
+If you use these variables instead of paths in your code it will be cleaner and easier to follow. Also, even though the curly brackets are not completely necessary, using them is good practice.
 
-Also, check out block of code that I used to run FastQC one more time. Noticed that I used '&' characters at the end of each line, and I also had the 'wait' command at the end of block. This combination of '&'s and 'wait' tells the computer to run each program on its own CPU in parallel, as opposed to waiting for one command to end to start the next one.
+Check again the block of code I used to run FastQC. Notice the '&' at the end of each line, and the 'wait' command at the end of block. This combination of '&'s and 'wait' tells the computer to run each program parallel in a separate CPU. This speeds up the process as the computer does not have to wait for one program to be done to start the next.
 
-Since I work in a cluster, instead of using the '&'s and 'wait' as I did above, I now submit each program as a separate job. By doing this I run my programs in machines that require less memory, which are more numerous. By doing this I avoid the cluster 'line' for a computer with more computational power and thus get things done faster.
+More recently, instead of using the '&'s and 'wait' as I did above I now submit each program as a separate job. This way I run programs in the more abundant machines that require less memory. This makes me dodge the 'line' of requests for computers with more computational power, and I finish the job faster.
 
-Two additional observations: I tend to stick with full paths, as opposed to [relative paths](https://en.wikipedia.org/wiki/Path_(computing)#Absolute_and_relative_paths); and I tend to not add programs that I will run to my $PATH. Not adding the program path to my $PATH keeps me on my toes, and helps me make sure that I am always using the latest version of the software. Instead of 'permanently' adding a program path to my $PATH, I choose to append the path to my $PATH only for that session.
+Two more observations: I tend to stick with full paths, as opposed to [relative paths](https://en.wikipedia.org/wiki/Path_(computing)#Absolute_and_relative_paths); and I tend to not add programs that I will run to my $PATH. Not adding the program path to my $PATH keeps me on my toes, and helps me make sure that I am always using the latest version of the software. Instead of 'permanently' adding a program path to my $PATH, I choose to append the path to my $PATH only for that session.
 
 The code for appending the path to your $PATH would look something like this:
 
@@ -70,11 +70,11 @@ Or this:
 export PATH=$PATH:/path/to/FastQC
 ```
 
-## MultiQC ftw
+## MultiQC
 
-Now, one thing that always bothered me was having to check every single FastQC file on its own. A way around this is to I use [multiqc](https://multiqc.info/). multiqc is dope, and it works in things other than FastQC files too. What multiqc does is that it compiles the information from all your FastQC files into a single html file. In this way you are able to look at all your runs at the same time, compare them, and see which ones look better or worse than the others.
+Every FastQC run produces its own diagnose file that you should check. This can be a pain. You can get around this with [multiqc](https://multiqc.info/). multiqc is awesome. It compiles the information from all your html FastQC files into a single html file. This means that you are not only able to check all your your FastQC outputs at the same time, but that you are also able to compare them to each other. MultiQC, btw, can also be used to summarize outputs from other software. Check it out.
 
-Now, here's the multiqc job:
+Here's how to run multiqc:
 ``` shell
 # Multiqc only needs to be run in the folder where all the fastqc output files
 # were produced.
@@ -87,19 +87,19 @@ source activate ${multiqc_path}
 cd ${wd_path}/fastqc_raw_reads
 multiqc ./ -o ${wd_path}/multiqc_raw_reads
 ```
-If you are wondering why I don't have a path before multiqc, its because I installed multiqc using [conda](https://docs.conda.io/en/latest/index.html). This means that once I activate the conda environment that contains the multiqc installation, the machine will know exactly which 'multiqc' I am talking about.
+Notice that I don't have a path variable before multiqc. This is because I installed multiqc using [conda](https://docs.conda.io/en/latest/index.html). Once I activate the conda environment in which I installed multiqc the computer will automatically 'look' for multiqc in the proper installation folder. Thus, the usage of a variable is not mandatory.
 
-It is beyond the scope of this document explain you how to look at your QC data. It'd take a lot of time and there are pages out there that do a better job at it than I ever would. One that I really, really like is [qcfail](https://sequencing.qcfail.com/). I'd say that 99 out of 100 times I had a QC question, this website had the answer. Turns out that we screw up our data in very similar ways. Odds are that someone has already been through the same issue as you have, and someone else has already figured it out.
+It is not my aim here to teach you how to check your QC file. There are better sources out there. One website that I really, really, really like is [qcfail](https://sequencing.qcfail.com/). This website teaches you not only what you should expect your QC file to look like, but also what are the problems that may have lead your QC to fail.
 
 ## Now, let's clean it!
 
-You'll notice below that I've put these reads through quite a few cleaning steps. Maybe I was overzealous, but I was concerned about how quickly RNA is known to degrade. Furthermore, I wanted to be sure that I had the cleanest data possible to assemble the transcriptome. At the end of the day: garbage in, garbage out.
+I've put 'my' reads through a multiple cleaning steps. I performed a more stringent cleaning as I was concerned about RNA degradation and contamination. I wanted to have the cleanest data possible to assemble the transcriptome. At the end of the day: garbage in, garbage out.
 
 ### First, the good'n old trimming
 
-There's a bunch of reasons why you might need to process your data a bit. You might still have some adapter contamination, or some low quality reads. W/e the case, be sure to use your favorite software to dump those reads that do not meet your standards. In my case, I used Trimmomatic, but, again, fastp seems to do all the tricks altogether all at once, so it might be worth checking that guy out.
+Why trim your sequences? For one, you might have some [adapter contamination](https://www.ecseq.com/support/ngs/trimming-adapter-sequences-is-it-necessary), or some low quality reads. Whatever might be the case, be sure to use your favorite software to purge reads that do not meet your standards from your files. I used Trimmomatic. However, as I mentioned before, fastp seems to do both QC and trimming.
 
-For the trimmomatic run, I submitted one job for each sample. Here's one of them
+When running trimmomatic, you will submit one run per sample. Here's an example:
 
 ```shell
 
@@ -121,11 +121,11 @@ LEADING:3 TRAILING:3 SLIDINGWINDOW:4:20 MINLEN:40
 # MINLEN: Drop the read if it is below a specified length
 ```
 
-As you can see, I tend to annotate the jobs that I submit with the parameters I used to run the model so that I know what the fork I did when I get back to it. It works for me, maybe it'll work for you too.
+I tend to populate my scripts with comments that explain what the parameters that I give a command mean. Its a useful 'refresher' if you come back to your code a few months later and want to know exactly what you did.
 
-### Next, let's get rid of any potential contaminants
+### Next, let's get rid of contaminants
 
-First, I used the sweet code from [kblin](https://github.com/kblin/ncbi-genome-download) to download all the genomes I could think of, that could have contaminated the data. I basically picked some of the most mainstream genomes out there, in case something got contaminated during sequencing; plus things I know other researchers had been working on in the institution that I worked at. Ah, and humans too, because, you know... me.
+As a first step, I downloaded from NCBI all putative contaminant genomes using [kblin's](https://github.com/kblin/ncbi-genome-download) code. I picked my contaminants based on where I extracted my sample's RNA and where I performed the RNA library prep.
 
 ``` shell
 mkdir ${db_path}
@@ -151,17 +151,13 @@ ncbi-genome-download bacteria --genus Escherichia --format fasta \
 
 ```
 
-I ran this code for all other genomes that I was interested at, and you should do the same in your case.
+In addition to outside contamination, I was also concerned about rRNA. There are a few reasons for rRNA contamination to occur. [Here's](https://international.neb.com/tools-and-resources/usage-guidelines/avoiding-ribonuclease-contamination) a brief explanation on the topic. Long story short, rRNA contamination typically happens when you have low quality extractions; PolyA selection doesn't do as well in these extractions, which results on a larger amount of rRNA than mRNA. To play it safe, even though my samples' [RIN](https://bmcmolbiol.biomedcentral.com/articles/10.1186/1471-2199-7-3) looked good, I used a [k-mer](https://en.wikipedia.org/wiki/K-mer) based approach to identify rRNA contaminants.
 
-Also, I was concerned about rRNA. There are a bunch of pages out there explaining why you can have rRNA 'contamination' (not sure if that's the word, since the rRNA should have been there in the first place). [Here's](https://international.neb.com/tools-and-resources/usage-guidelines/avoiding-ribonuclease-contamination) an explanation. Anyhow, even though my [RIN](https://bmcmolbiol.biomedcentral.com/articles/10.1186/1471-2199-7-3) looked good for most samples, I wanted to be as sure as I could be that I'd dump any rRNA contamination that I could have in my samples.
+I downloaded a file with multiple rRNA sequences (ribokmers.fa) compiled by Brian Bushnell, the developer of bbduk), from [here]((https://www.biostars.org/p/159959/)). These are sequences that Brian downloaded from the [Silva](https://www.arb-silva.de/) database for rRNA sequences.
 
-I downloaded the rRNA data as a file called ribokmers.fa. This file was compiled by [Brian Bushnell](https://www.biostars.org/p/159959/) (the developer of bbduk), and is based mainly on sequences from the [Silva](https://www.arb-silva.de/) database.
+Now that we have our databases of all things we believe might have contaminated our samples, we can use bbduk to find them and throw them out.
 
-Welp, now that we have our databases of all things filthy, we can use bbduk to purge out w/e matches to them.
-
-Now, I had a bunch of databases to which I wanted to get my samples matched to sequentially. So I wrote a script that would get the output from a run versus say the human genome, and then matched w/e did not match the human genome to the say fly genome. I did this until I had gone through all the databases I downloaded.
-
-Here's the sample of one of my codes (I kept the 'dirty reads' separate in case I wanted to blast them and see if what I was getting out really was what I thought I was getting out):
+The code below sequentially matches my samples to each of the contaminant databases. I ran this code for each of my samples:
 
 ```shell
 
