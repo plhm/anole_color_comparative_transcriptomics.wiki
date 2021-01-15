@@ -1,8 +1,8 @@
 # _de novo_ Transcriptome Assembly
 
-Long story short, I decided to use the [Oyster River Protocol](https://github.com/macmanes-lab/Oyster_River_Protocol) by MacManes. It works well, and I like the principles behind it. You can find the pub for it [here](https://peerj.com/articles/5428/). What I like about the ORP is that it assembles the transcriptome with two different software and, very broadly speaking, it looks for similarities between these assemblies. I'd highly suggest that you check it out if you're interested in assembling a transcriptome. Nevertheless, keep in mind that maybe for you different approaches can work better.
+I decided to use the [Oyster River Protocol](https://github.com/macmanes-lab/Oyster_River_Protocol) by the MacManes lab to assemble my transcriptome. It runs smoothly once you have it installed, and I like the rationale behind it. If you can run the ORP through [Docker](https://www.docker.com/), your life will be made even easier. You can find the pub for ORP [here](https://peerj.com/articles/5428/). The ORP assembles a final transcriptome by cross referencing the results two assembly software. Approaches like that of ORP have been gaining in popularity; I recently read a few manuscripts that I liked which used [EvidentialGene (Evigene) tr2aacds pipeline](http://arthropods.eugenes.org/EvidentialGene/trassembly.html) to merge multiple assemblies into a single nonredundant assembly. The Evigene appears to give the user more flexibility as to which assembly software to use. I'd encourage you to look into one of these assembly 'mergers' for your transcriptome assembly.
 
-So, when I ran ORP I did it through [Docker](https://docs.docker.com/engine/), which I find to be awesome. It just makes the whole process of running the program way easier. Now, I have to admit that because I ran the application through the cluster, there were some minor hiccups along the way, but I was able to figure it out. I actually had to use 'singularity' to run it, and here's how my code looked like:
+As I mentioned above, I ran ORP through [Docker](https://docs.docker.com/engine/), which is a concept that I love. [Here's](https://www.youtube.com/watch?v=JSLpG_spOBM&ab_channel=TheSimpleEngineer) a video that briefly (8 min) explains it. I ran Docker through a program called 'singularity'. Here's the code:
 
 ```shell
 # Set path for reads.
@@ -24,7 +24,8 @@ shell_path=/panfs/pfs.local/scratch/glor/p470d241/Dewlap_color/orp_assembly
 singularity exec $image_path/orp-2.2.6.simg $shell_path/orp-script-10840.sh
 ```
 
-What you are seeing as 'orp-script-10840.sh' is the shell script that I submitted, and which I listed in the sequence of lines above with pound signs.
-Notice that I chose to assemble my transcriptome by picking a single specimen, for which I had the three tissue colors that I was interested in, and for which all of the RIN scores for the extracted RNA were great. In this way, I would avoid adding extra heterozigosity from sampling many other specimens, and I would still get all of the transcripts that I could be interested in (as I am interested in different in expression of genes responsible for color).
+What you see as 'orp-script-10840.sh' is the shell script that I submitted to the cluster which have the commands that I commented out above it.
 
-Another thing is that you may need quite a lot of RAM to run this, so make sure that you are using a node that can handle it.
+Notice that I chose to assemble my transcriptome based on a single specimen. This specimen had all tissue colors I was interested in and it had the best RIN scores. By sticking with a single specimen my hope was to decrease the overall heterozigosity of reads, which would be way higher if I had pooled reads from all specimens.
+
+Transcriptome assembly is a memory intensive process, so make sure that you have enough RAM to run this.
