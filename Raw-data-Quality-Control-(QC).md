@@ -207,9 +207,9 @@ rm ${out_path}/39_b_S8_clean_in.R2.fastq.gz
 
 ### Next, RCorrector
 
-I used RCorrector to correct for errors that are typical of Illumina RNA-seq reads. The software can be downloaded from [here](https://github.com/mourisl/Rcorrector), and the publication is [here](https://gigascience.biomedcentral.com/articles/10.1186/s13742-015-0089-y).
+I used RCorrector to correct for errors typical of Illumina RNA-seq reads. Download the software [here](https://github.com/mourisl/Rcorrector); the publication is [here](https://gigascience.biomedcentral.com/articles/10.1186/s13742-015-0089-y).
 
-Yet again, I ran this for each tissue sample. Here's the code for one of them:
+Again, I ran the code below for each tissue.
 
 ```shell
 
@@ -222,16 +222,14 @@ ${filtered_path}/39_b_S8_R2_clean_trim_p5.fastq.gz -k 24 -od ${out_path} -t 24
 
 ```
 
-RCorrector was ran in 'perl', and for some reason, perl was a PAIN (and still is) to run in the cluster that I work in.
-
-That's it. I just wanted to share that pain. Let's move on.
-
 ### Is this better?
 
-After doing all this filtering, trimming and correcting, I went back and looked at the data again.
-I've shown how I did this before, so I won't do this a second time.
+After all this filtering, trimming, and correcting, you should look at your data and check for QC improvements.
+Just run your favorite QC pipeline again and see what happened.
 
-What I will say is that I ran fastq screen on the data too. [fastq screen](https://www.bioinformatics.babraham.ac.uk/projects/fastq_screen/) was developed by the Babraham Institute. I use it as a check for contamination. The program downloads a set of pre determined databases and it tells you which proportion of your reads map to them. In my case, I wanted to have cleaned my reads from any possible contaminant that could belong to these databases. So I was hoping for no matches here.
+In addition to FastQC, I ran fastq screen on my data post-filtering for contaminants. [fastq screen](https://www.bioinformatics.babraham.ac.uk/projects/fastq_screen/) is a software from the Babraham Institute and it looks for potential contaminants by aligning your reads to a set of databases that the software downloads. The output of the software is what proportion, if any, of your reads map to the contaminant databases. You may also run fastq screen before you run the cleaning pipeline, if you want to check what the contaminant situation was at the start.
+
+Here's the code for fastq screen:
 
 ```shell
 module load anaconda/4.7
@@ -247,8 +245,6 @@ fastq_screen --conf ${out_path}/FastQ_Screen_Genomes/fastq_screen.conf --threads
 fastq_screen --conf ${out_path}/FastQ_Screen_Genomes/fastq_screen.conf --threads 2 --outdir ${out_path} ${wd_path}/39_b_S8_R2_clean_trim_p5.cor.fq.gz
 ```
 
-Consider this a sanity check for contamination.
-
 Ah, and, btw, you can use multiqc in the outputs from fastq screen.
 
-If you've got all the way here with some of your reads (hopefully the majority of them, as was my case), we're ready to move on to the next step!
+If your post filtering, trimming and error correcting reads look good, let's move on to the next step.
